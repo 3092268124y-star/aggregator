@@ -1,0 +1,89 @@
+{
+  "delay": 3000,
+  "sites": [
+    {
+      "name": "AutoMergePublicNodes",
+      "subscribe": [
+        "https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.meta.yml"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": false,
+      "push_to": ["free"]
+    },
+    {
+      "name": "ProxyPool",
+      "subscribe": [
+        "https://raw.githubusercontent.com/snakem982/proxypool/main/source/clash-meta-2.yaml"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": false,
+      "push_to": ["free"]
+    },
+    {
+      "name": "Free18",
+      "subscribe": [
+        "https://raw.githubusercontent.com/free18/v2ray/main/c.yaml"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": false,
+      "push_to": ["free"]
+    }
+  ],
+  "crawl": {
+    "enable": true,
+    "max_fails": 5,
+    "include_nodes": true,
+    "scripts": [
+      {
+        "enable": true,
+        "plugin": "dynamic",
+        "repositories": [
+          {
+            "enable": true,
+            "repository": "free-nodes/clashfree",
+            "branch": "main",
+            "subpath": "clash{YYYY}{mm:2}{dd:2}.yml",
+            "single": true
+          }
+        ],
+        "task": {
+          "enable": true,
+          "check_alive": true,
+          "push_to": ["free"]
+        }
+      }
+    ]
+  },
+  "groups": {
+    "free": {
+      "emoji": true,
+      "list_only": false,
+      "targets": {
+        "clash": "free-clash",
+        "v2ray": "free-v2ray"
+      },
+      "regularize": {
+        "enable": true,
+        "locate": true,
+        "residential": false,
+        "digits": 2
+      }
+    }
+  },
+  "storage": {
+    "engine": "local",
+    "items": {
+      "free-clash": {
+        "folder_id": "output",
+        "file_id": "clash.yaml"
+      },
+      "free-v2ray": {
+        "folder_id": "output",
+        "file_id": "v2ray.txt"
+      }
+    }
+  }
+}
