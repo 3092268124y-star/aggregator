@@ -62,7 +62,7 @@ jobs:
         run: pip3 install -r requirements.txt
 
       - name: Collect
-        run: python -u subscribe/collect.py --all --overwrite --skip-captcha -t clash v2ray -d 3000 -i
+        run: python -u subscribe/collect.py --all --overwrite --skip-captcha -p 15 -n 128 -t clash v2ray -d 3000 -i
 
       - name: Publish subscriptions to subs branch
         env:
