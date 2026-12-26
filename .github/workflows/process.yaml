@@ -1,36 +1,45 @@
 name: Process
 on:
-  # Disabled by default in collect.py mode to prevent scheduled failures
-  # schedule:
-  #   - cron: "05 03 * * *"
-  #   - cron: "05 11 * * *"
+  schedule:
+    - cron: "0 */4 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.repository }}-process
+  cancel-in-progress: true
+
+permissions:
+  contents: write
 
 env:
   # time zone
   TZ: Asia/Shanghai
 
-  # network proxy aggregate config
-  SUBSCRIBE_CONF: ${{ secrets.SUBSCRIBE_CONF }}
+  # network proxy aggregate config (defaults to bundled subscribe/config.free.json)
+  SUBSCRIBE_CONF: ${{ secrets.SUBSCRIBE_CONF || 'subscribe/config.free.json' }}
 
-  # token
+  # optional remote storage token
   PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
 
-  # not check connective
-  SKIP_ALIVE_CHECK: ${{ vars.SKIP_ALIVE_CHECK }}
+  # local output base directory
+  LOCAL_BASEDIR: ${{ github.workspace }}
+
+  # check proxy liveness via mihomo (set vars.SKIP_ALIVE_CHECK=true to skip)
+  SKIP_ALIVE_CHECK: ${{ vars.SKIP_ALIVE_CHECK || 'false' }}
 
   # skip remark
-  SKIP_REMARK: ${{ vars.SKIP_REMARK }}
+  SKIP_REMARK: ${{ vars.SKIP_REMARK || 'true' }}
 
   # workflow mode
-  WORKFLOW_MODE: ${{ vars.WORKFLOW_MODE }}
+  WORKFLOW_MODE: ${{ vars.WORKFLOW_MODE || '0' }}
 
-  # include spwcial protocols, such vless hysteria2 and hysteria
-  ENABLE_SPECIAL_PROTOCOLS: ${{ vars.ENABLE_SPECIAL_PROTOCOLS }}
+  # include special protocols, such as vless hysteria2 and hysteria
+  ENABLE_SPECIAL_PROTOCOLS: ${{ vars.ENABLE_SPECIAL_PROTOCOLS || 'true' }}
 
 jobs:
   process:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -49,7 +58,36 @@ jobs:
         run: pip3 install -r requirements.txt
 
       - name: Process
-        run: python -u subscribe/process.py --overwrite
+        run: python -u subscribe/process.py -s "$SUBSCRIBE_CONF" --overwrite -n 128 -t 5000 -i
+
+      - name: Publish subscriptions to subs branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -s output/clash.yaml ] && [ ! -s output/v2ray.txt ]; then
+            echo "No subscription files generated, skipping publish."
+            exit 1
+          fi
+          TMPDIR=$(mktemp -d)
+          [ -f output/clash.yaml ] && cp output/clash.yaml "$TMPDIR/clash.yaml"
+          [ -f output/v2ray.txt ] && cp output/v2ray.txt "$TMPDIR/v2ray.txt"
+          CLASH_COUNT=$(grep -c '^  - {' "$TMPDIR/clash.yaml" 2>/dev/null || grep -c '^  - name:' "$TMPDIR/clash.yaml" 2>/dev/null || echo 0)
+          {
+            echo "# Auto-updated Free Proxy Subscriptions"
+            echo ""
+            echo "- Last updated: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+            echo "- Clash nodes: ${CLASH_COUNT}"
+            echo "- Clash URL: \`https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/subs/clash.yaml\`"
+            echo "- V2Ray URL: \`https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/subs/v2ray.txt\`"
+          } > "$TMPDIR/README.md"
+          cd "$TMPDIR"
+          git init -b subs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "chore: update subscriptions ($(date '+%Y-%m-%d %H:%M %Z'))"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin subs
 
       - name: Timestamp
         run: date

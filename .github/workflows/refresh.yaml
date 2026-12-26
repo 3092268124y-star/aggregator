@@ -1,8 +1,8 @@
 name: Refresh
 on:
-  # performed every two hours
-  schedule:
-    - cron: "0 */2 * * *"
+  # Disabled in favor of process.yaml (which uses active public node sources)
+  # schedule:
+  #   - cron: "0 */2 * * *"
   workflow_dispatch:
 
 concurrency:
