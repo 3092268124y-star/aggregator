@@ -9,14 +9,17 @@ concurrency:
   group: ${{ github.repository }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 env:
   # time zone
   TZ: Asia/Shanghai
 
-  # github access token
+  # optional: github access token for gist upload
   GIST_PAT: ${{ secrets.GIST_PAT }}
 
-  # github username and gist id, separated by '/'
+  # optional: github username and gist id, separated by '/'
   GIST_LINK: ${{ secrets.GIST_LINK }}
 
   # the url to the list of airports that you maintain yourself
@@ -32,12 +35,21 @@ env:
 jobs:
   process:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: main
+
+      - name: Restore existing subscriptions
+        run: |
+          mkdir -p data
+          if git fetch origin subs:refs/remotes/origin/subs 2>/dev/null; then
+            git show origin/subs:subscribes.txt > data/subscribes.txt 2>/dev/null || true
+            git show origin/subs:domains.txt > data/domains.txt 2>/dev/null || true
+          fi
 
       - name: Prepare
         uses: actions/setup-python@v5
@@ -49,26 +61,34 @@ jobs:
       - name: Install
         run: pip3 install -r requirements.txt
 
-      - name: Check
-        run: |
-          if [ -z "$GIST_PAT" ]; then
-              echo "Error: environment 'GIST_PAT' cannot be empty"
-              exit 1
-          fi
-
-          if [ -z "$GIST_LINK" ]; then
-              echo "Error: environment 'GIST_LINK' cannot be empty"
-              exit 1
-          fi
-
-          LINK_PARTS=$(echo "$GIST_LINK" | awk -F'/' 'NF==2 && $1!="" && $2!=""')
-          if [ -z "$LINK_PARTS" ]; then
-              echo "Error: environment 'GIST_LINK' is not valid, should be 'username/gist_id' format"
-              exit 1
-          fi
-
       - name: Refresh
         run: python -u subscribe/collect.py --all --refresh --overwrite --skip-captcha -t clash v2ray -d 3000 -i
+
+      - name: Publish subscriptions to subs branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -s data/clash.yaml ] && [ ! -s data/v2ray.txt ]; then
+            echo "No subscription files generated, skipping publish."
+            exit 0
+          fi
+          TMPDIR=$(mktemp -d)
+          for f in clash.yaml v2ray.txt subscribes.txt domains.txt valid-domains.txt; do
+            [ -f "data/$f" ] && cp "data/$f" "$TMPDIR/$f"
+          done
+          {
+            echo "# Auto-updated Free Proxy Subscriptions"
+            echo ""
+            echo "Last updated: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+          } > "$TMPDIR/README.md"
+          cd "$TMPDIR"
+          git init -b subs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "chore: refresh subscriptions ($(date '+%Y-%m-%d %H:%M %Z'))"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin subs
 
       - name: Timestamp
         run: date
