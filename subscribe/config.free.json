@@ -63,7 +63,7 @@
       "list_only": false,
       "targets": {
         "clash": "free-clash",
-        "v2ray": "free-v2ray"
+        "mixed": "free-v2ray"
       },
       "regularize": {
         "enable": true,
