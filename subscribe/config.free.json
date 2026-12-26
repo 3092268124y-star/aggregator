@@ -1,6 +1,58 @@
 {
-  "delay": 3000,
+  "delay": 1200,
   "sites": [
+    {
+      "name": "Ruk1ng001",
+      "subscribe": [
+        "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/clash.yaml"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": true,
+      "push_to": ["free"]
+    },
+    {
+      "name": "HuiwinMerged",
+      "subscribe": [
+        "https://raw.githubusercontent.com/huiwin/NodeCollection/main/output/merged/latest.clash.yaml"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": true,
+      "push_to": ["free"]
+    },
+    {
+      "name": "MorpheusCurated",
+      "subscribe": [
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/top-base64.txt",
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best-base64.txt",
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/hysteria2-base64.txt"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": true,
+      "push_to": ["free"]
+    },
+    {
+      "name": "Pawdroid",
+      "subscribe": [
+        "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": true,
+      "push_to": ["free"]
+    },
+    {
+      "name": "ProxyPoolV2Ray",
+      "subscribe": [
+        "https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt"
+      ],
+      "enable": true,
+      "check_alive": true,
+      "ignore_default_exclude": true,
+      "push_to": ["free"]
+    },
     {
       "name": "AutoMergePublicNodes",
       "subscribe": [
@@ -8,55 +60,10 @@
       ],
       "enable": true,
       "check_alive": true,
-      "ignore_default_exclude": false,
-      "push_to": ["free"]
-    },
-    {
-      "name": "ProxyPool",
-      "subscribe": [
-        "https://raw.githubusercontent.com/snakem982/proxypool/main/source/clash-meta-2.yaml"
-      ],
-      "enable": true,
-      "check_alive": true,
-      "ignore_default_exclude": false,
-      "push_to": ["free"]
-    },
-    {
-      "name": "Free18",
-      "subscribe": [
-        "https://raw.githubusercontent.com/free18/v2ray/main/c.yaml"
-      ],
-      "enable": true,
-      "check_alive": true,
-      "ignore_default_exclude": false,
+      "ignore_default_exclude": true,
       "push_to": ["free"]
     }
   ],
-  "crawl": {
-    "enable": true,
-    "max_fails": 5,
-    "include_nodes": true,
-    "scripts": [
-      {
-        "enable": true,
-        "plugin": "dynamic",
-        "repositories": [
-          {
-            "enable": true,
-            "repository": "free-nodes/clashfree",
-            "branch": "main",
-            "subpath": "clash{YYYY}{mm:2}{dd:2}.yml",
-            "single": true
-          }
-        ],
-        "task": {
-          "enable": true,
-          "check_alive": true,
-          "push_to": ["free"]
-        }
-      }
-    ]
-  },
   "groups": {
     "free": {
       "emoji": true,

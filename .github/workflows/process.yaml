@@ -36,6 +36,12 @@ env:
   # include special protocols, such as vless hysteria2 and hysteria
   ENABLE_SPECIAL_PROTOCOLS: ${{ vars.ENABLE_SPECIAL_PROTOCOLS || 'true' }}
 
+  # exclude slow/unencrypted open proxies
+  EXCLUDE_PROTOCOLS: ${{ vars.EXCLUDE_PROTOCOLS || 'http,socks5' }}
+
+  # keep only low-latency Asia-Pacific + US regions
+  KEEP_REGIONS: ${{ vars.KEEP_REGIONS || '日本|香港|台湾|新加坡|韩国|美国' }}
+
 jobs:
   process:
     runs-on: ubuntu-latest
@@ -58,7 +64,7 @@ jobs:
         run: pip3 install -r requirements.txt
 
       - name: Process
-        run: python -u subscribe/process.py -s "$SUBSCRIBE_CONF" --overwrite -n 128 -t 5000 -i
+        run: python -u subscribe/process.py -s "$SUBSCRIBE_CONF" --overwrite -n 128 -t 3000 -i
 
       - name: Publish subscriptions to subs branch
         env:

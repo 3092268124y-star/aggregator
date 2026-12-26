@@ -211,6 +211,22 @@ def aggregate(args: argparse.Namespace) -> None:
 
         arrays = [datasets.get(x, []) for x in v]
         proxies = list(itertools.chain.from_iterable(arrays))
+
+        # Optionally exclude slow/unencrypted protocols (e.g. EXCLUDE_PROTOCOLS=http,socks5)
+        exclude_protocols = {
+            p.strip().lower() for p in os.environ.get("EXCLUDE_PROTOCOLS", "").split(",") if p.strip()
+        }
+        if exclude_protocols and proxies:
+            before_count = len(proxies)
+            proxies = [
+                item
+                for item in proxies
+                if not isinstance(item, dict) or str(item.get("type", "")).strip().lower() not in exclude_protocols
+            ]
+            logger.info(
+                f"excluded protocols {sorted(exclude_protocols)} for group=[{k}], kept {len(proxies)}/{before_count}"
+            )
+
         if len(proxies) == 0:
             logger.error(f"exit because cannot fetch any proxy node, group=[{k}]")
             continue
@@ -256,6 +272,39 @@ def aggregate(args: argparse.Namespace) -> None:
                 digits=max(1, group.regularize.digits),
                 score=group.regularize.score,
             )
+
+        # Optionally filter to preferred low-latency regions and sort Asia-Pacific first
+        keep_regions = utils.trim(os.environ.get("KEEP_REGIONS", ""))
+        if keep_regions and nochecks:
+            try:
+                region_pattern = re.compile(keep_regions, flags=re.I)
+                filtered = [
+                    item
+                    for item in nochecks
+                    if isinstance(item, dict) and region_pattern.search(str(item.get("name", "")))
+                ]
+                if len(filtered) >= 10:
+                    logger.info(
+                        f"filtered regions ({keep_regions}) for group=[{k}], kept {len(filtered)}/{len(nochecks)}"
+                    )
+                    nochecks = filtered
+                else:
+                    logger.warning(
+                        f"region filter ({keep_regions}) matched only {len(filtered)} nodes, keeping all {len(nochecks)}"
+                    )
+            except re.error as err:
+                logger.warning(f"invalid KEEP_REGIONS regex '{keep_regions}': {err}")
+
+        region_order = ["日本", "香港", "台湾", "新加坡", "韩国", "美国"]
+
+        def _region_rank(item: dict[str, object]) -> tuple[int, str]:
+            name = str(item.get("name", "")) if isinstance(item, dict) else ""
+            for idx, keyword in enumerate(region_order):
+                if keyword in name:
+                    return (idx, name)
+            return (len(region_order), name)
+
+        nochecks.sort(key=_region_rank)
 
         source_file, data = "config.yaml", {"proxies": nochecks}
         filepath = os.path.join(PATH, "subconverter", source_file)
