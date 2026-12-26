@@ -1,21 +1,93 @@
 [[custom_groups]]
 name = "🔰 节点选择"
 type = "select"
-rule = ["[]♻️ 自动选择", "[]🎯 全球直连", ".*"]
+rule = [
+    "[]⚡ 亚太优选",
+    "[]♻️ 自动选择",
+    "[]🇯🇵 日本自动",
+    "[]🇭🇰 香港自动",
+    "[]🇹🇼 台湾自动",
+    "[]🇸🇬 新加坡自动",
+    "[]🇰🇷 韩国自动",
+    "[]🇺🇸 美国自动",
+    "[]🎯 全球直连",
+    ".*"
+]
+
+[[custom_groups]]
+name = "⚡ 亚太优选"
+type = "url-test"
+rule = ["(日本|香港|台湾|新加坡|韩国|🇯🇵|🇭🇰|🇹🇼|🇸🇬|🇰🇷)"]
+url = "http://www.gstatic.com/generate_204"
+interval = 180
+tolerance = 50
 
 [[custom_groups]]
 name = "♻️ 自动选择"
 type = "url-test"
 rule = [".*"]
 url = "http://www.gstatic.com/generate_204"
-interval = 300
+interval = 180
+tolerance = 50
+
+[[custom_groups]]
+name = "🇯🇵 日本自动"
+type = "url-test"
+rule = ["(日本|🇯🇵)"]
+url = "http://www.gstatic.com/generate_204"
+interval = 180
+tolerance = 50
+
+[[custom_groups]]
+name = "🇭🇰 香港自动"
+type = "url-test"
+rule = ["(香港|🇭🇰)"]
+url = "http://www.gstatic.com/generate_204"
+interval = 180
+tolerance = 50
+
+[[custom_groups]]
+name = "🇹🇼 台湾自动"
+type = "url-test"
+rule = ["(台湾|🇹🇼)"]
+url = "http://www.gstatic.com/generate_204"
+interval = 180
+tolerance = 50
+
+[[custom_groups]]
+name = "🇸🇬 新加坡自动"
+type = "url-test"
+rule = ["(新加坡|🇸🇬)"]
+url = "http://www.gstatic.com/generate_204"
+interval = 180
+tolerance = 50
+
+[[custom_groups]]
+name = "🇰🇷 韩国自动"
+type = "url-test"
+rule = ["(韩国|🇰🇷)"]
+url = "http://www.gstatic.com/generate_204"
+interval = 180
+tolerance = 50
+
+[[custom_groups]]
+name = "🇺🇸 美国自动"
+type = "url-test"
+rule = ["(美国|🇺🇸)"]
+url = "http://www.gstatic.com/generate_204"
+interval = 180
+tolerance = 100
 
 [[custom_groups]]
 name = "🎥 NETFLIX"
 type = "select"
 rule = [
     "[]🔰 节点选择",
-    "[]♻️ 自动选择",
+    "[]⚡ 亚太优选",
+    "[]🇯🇵 日本自动",
+    "[]🇭🇰 香港自动",
+    "[]🇸🇬 新加坡自动",
+    "[]🇺🇸 美国自动",
     "[]🎯 全球直连",
     ".*"
 ]
@@ -39,6 +111,7 @@ rule = ["[]🛑 全球拦截",
 name = "🌍 国外媒体"
 type = "select"
 rule = ["[]🔰 节点选择",
+"[]⚡ 亚太优选",
 "[]♻️ 自动选择",
 "[]🎯 全球直连",
 ".*"]
@@ -61,6 +134,7 @@ rule = ["[]🎯 全球直连",
 name = "📲 电报信息"
 type = "select"
 rule = ["[]🔰 节点选择",
+"[]⚡ 亚太优选",
 "[]🎯 全球直连",
 ".*"]
 
@@ -69,7 +143,7 @@ name = "🍎 苹果服务"
 type = "select"
 rule = ["[]🔰 节点选择",
 "[]🎯 全球直连",
-"[]♻️ 自动选择",
+"[]⚡ 亚太优选",
 ".*"]
 
 [[custom_groups]]
@@ -87,5 +161,5 @@ name = "🐟 漏网之鱼"
 type = "select"
 rule = ["[]🔰 节点选择",
 "[]🎯 全球直连",
-"[]♻️ 自动选择",
+"[]⚡ 亚太优选",
 ".*"]
